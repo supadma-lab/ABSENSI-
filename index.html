@@ -1,0 +1,2348 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Absensi Guru</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDDyWzwYuCJnJ5ckQ3Y3p5Q7Z5p5Z5p5Z5"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+        * { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .qr-scanner { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        .sidebar-item:hover { background: rgba(255,255,255,0.1); }
+        .sidebar-item.active { background: rgba(255,255,255,0.15); border-left: 3px solid #34d399; }
+    </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-slate-50 overflow-auto">
+  <div id="app" class="h-full w-full"><!-- LOGIN SCREEN -->
+   <div id="login-screen" class="h-full w-full flex items-center justify-center bg-gradient-to-br from-emerald-900 via-teal-800 to-cyan-900 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md fade-in">
+     <div class="text-center mb-8">
+      <div class="w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+       <svg viewbox="0 0 100 100" class="w-full h-full">
+        <!-- School Shield --> <defs>
+         <lineargradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#059669;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#047857;stop-opacity:1" />
+         </lineargradient>
+        </defs> <!-- Shield background --> <path d="M 50 10 L 80 25 L 80 50 Q 80 75 50 90 Q 20 75 20 50 L 20 25 Z" fill="url(#shieldGrad)" stroke="#065f46" stroke-width="1.5" /> <!-- Book icon --> <g transform="translate(50, 45)">
+         <rect x="-15" y="-8" width="12" height="16" fill="white" rx="1.5" />
+         <rect x="3" y="-8" width="12" height="16" fill="#e5f3ff" rx="1.5" />
+         <line x1="-9" y1="-4" x2="-9" y2="8" stroke="#065f46" stroke-width="1" />
+         <line x1="9" y1="-4" x2="9" y2="8" stroke="#065f46" stroke-width="1" />
+         <line x1="-9" y1="0" x2="9" y2="0" stroke="#065f46" stroke-width="0.8" />
+         <line x1="-9" y1="4" x2="9" y2="4" stroke="#065f46" stroke-width="0.8" />
+        </g> <!-- Badge star --> <circle cx="75" cy="25" r="10" fill="#fbbf24" /> <text x="75" y="29" font-size="14" font-weight="bold" fill="#92400e" text-anchor="middle">
+         4
+        </text>
+       </svg>
+      </div>
+      <h1 id="login-title" class="text-2xl font-bold text-slate-800">Sistem Absensi Guru</h1>
+      <p id="login-school" class="text-emerald-700 mt-1 font-semibold">SMP Negeri 4 Gerokgak</p>
+      <p class="text-xs text-slate-500 mt-2">Kabupaten Buleleng, Bali</p>
+     </div>
+     <div class="space-y-4">
+      <div><label for="login-user" class="block text-sm font-medium text-slate-700 mb-1">Username</label> <input id="login-user" type="text" placeholder="Masukkan username" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+      </div>
+      <div><label for="login-pass" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+       <div class="relative">
+        <input id="login-pass" type="password" placeholder="Masukkan password" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition pr-12"> <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition"> <i id="eye-icon" data-lucide="eye" class="w-5 h-5"></i> </button>
+       </div>
+      </div>
+      <div class="flex gap-2 pt-2"><button onclick="login('admin')" class="flex-1 py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition text-sm">Admin</button> <button onclick="login('guru')" class="flex-1 py-3 bg-teal-600 text-white rounded-xl font-semibold hover:bg-teal-700 transition text-sm">Guru</button> <button onclick="login('kepsek')" class="flex-1 py-3 bg-cyan-600 text-white rounded-xl font-semibold hover:bg-cyan-700 transition text-sm">Kepsek</button>
+      </div>
+      <p class="text-xs text-slate-400 text-center mt-2">Klik peran untuk masuk (demo)</p>
+     </div>
+    </div>
+   </div><!-- MAIN APP -->
+   <div id="main-app" class="h-full w-full hidden">
+    <div class="flex h-full"><!-- Sidebar -->
+     <aside id="sidebar" class="w-64 bg-gradient-to-b from-slate-800 to-slate-900 text-white flex-shrink-0 flex flex-col hidden md:flex">
+      <div class="p-5 border-b border-slate-700">
+       <h2 id="sidebar-title" class="font-bold text-lg">Absensi Guru</h2>
+       <p id="sidebar-role" class="text-xs text-slate-400 mt-1"></p>
+      </div>
+      <nav id="sidebar-nav" class="flex-1 py-4 space-y-1 px-3"></nav>
+      <div class="p-4 border-t border-slate-700"><button onclick="logout()" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700 transition text-sm"> <i data-lucide="log-out" class="w-4 h-4"></i> Keluar </button>
+      </div>
+     </aside><!-- Content -->
+     <main class="flex-1 overflow-auto"><!-- Top Bar -->
+      <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10"><button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-slate-100"> <i data-lucide="menu" class="w-5 h-5"></i> </button>
+       <h3 id="page-title" class="font-semibold text-slate-800 text-lg"></h3>
+       <div class="flex items-center gap-3"><span id="current-date" class="text-sm text-slate-500 hidden sm:block"></span>
+        <div id="user-avatar" class="w-9 h-9 bg-emerald-100 rounded-full flex items-center justify-center"><i data-lucide="user" class="w-4 h-4 text-emerald-600"></i>
+        </div>
+       </div>
+      </header><!-- Page Content -->
+      <div id="page-content" class="p-6"></div>
+     </main>
+    </div><!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 z-50 hidden">
+     <div class="absolute inset-0 bg-black/50" onclick="toggleMobileMenu()"></div>
+     <div class="absolute left-0 top-0 bottom-0 w-64 bg-gradient-to-b from-slate-800 to-slate-900 text-white p-4">
+      <div class="flex justify-between items-center mb-6">
+       <h2 class="font-bold">Menu</h2><button onclick="toggleMobileMenu()" class="text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <nav id="mobile-nav" class="space-y-1"></nav>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+// State
+let currentRole = '';
+let currentPage = 'dashboard';
+let attendanceData = [];
+let recordCount = 0;
+
+function togglePasswordVisibility() {
+    const passInput = document.getElementById('login-pass');
+    const eyeIcon = document.getElementById('eye-icon');
+    
+    if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeIcon.setAttribute('data-lucide', 'eye-off');
+    } else {
+        passInput.type = 'password';
+        eyeIcon.setAttribute('data-lucide', 'eye');
+    }
+    lucide.createIcons();
+}
+
+function togglePasswordField(fieldId, iconId) {
+    const field = document.getElementById(fieldId);
+    const icon = document.getElementById(iconId);
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+    } else {
+        field.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+    }
+    lucide.createIcons();
+}
+
+const defaultConfig = {
+    app_title: 'Sistem Absensi Guru',
+    school_name: 'SMP Negeri 4 Gerokgak',
+    background_color: '#0f172a',
+    surface_color: '#ffffff',
+    text_color: '#1e293b',
+    primary_action: '#059669',
+    secondary_action: '#0891b2'
+};
+
+// Demo teachers
+const teachers = [
+    { nip: '198505152005011001', name: 'Budi Santoso', subject: 'Matematika' },
+    { nip: '198607202006042002', name: 'Siti Rahayu', subject: 'Bahasa Indonesia' },
+    { nip: '197803152003031003', name: 'Ahmad Hidayat', subject: 'Fisika' },
+    { nip: '198912052007012004', name: 'Dewi Lestari', subject: 'Biologi' },
+    { nip: '198409172008041005', name: 'Rudi Hartono', subject: 'Kimia' }
+];
+
+// Element SDK
+window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => {
+        const title = config.app_title || defaultConfig.app_title;
+        const school = config.school_name || defaultConfig.school_name;
+        const bg = config.background_color || defaultConfig.background_color;
+        const surface = config.surface_color || defaultConfig.surface_color;
+        const text = config.text_color || defaultConfig.text_color;
+        const primary = config.primary_action || defaultConfig.primary_action;
+        const secondary = config.secondary_action || defaultConfig.secondary_action;
+
+        const loginTitle = document.getElementById('login-title');
+        if (loginTitle) loginTitle.textContent = title;
+        const loginSchool = document.getElementById('login-school');
+        if (loginSchool) loginSchool.textContent = school;
+        const sidebarTitle = document.getElementById('sidebar-title');
+        if (sidebarTitle) sidebarTitle.textContent = title;
+
+        document.querySelectorAll('.btn-primary').forEach(el => {
+            el.style.backgroundColor = primary;
+        });
+    },
+    mapToCapabilities: (config) => ({
+        recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+            { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.primary_action || defaultConfig.primary_action, set: (v) => { config.primary_action = v; window.elementSdk.setConfig({ primary_action: v }); } },
+            { get: () => config.secondary_action || defaultConfig.secondary_action, set: (v) => { config.secondary_action = v; window.elementSdk.setConfig({ secondary_action: v }); } }
+        ],
+        borderables: [],
+        fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family || 'Plus Jakarta Sans',
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (config) => new Map([
+        ['app_title', config.app_title || defaultConfig.app_title],
+        ['school_name', config.school_name || defaultConfig.school_name]
+    ])
+});
+
+// Data SDK
+const dataHandler = {
+    onDataChanged(data) {
+        attendanceData = data;
+        recordCount = data.length;
+        if (currentPage === 'dashboard') renderDashboard();
+        if (currentPage === 'rekap') renderRekap();
+        if (currentPage === 'riwayat') renderRiwayat();
+    }
+};
+
+(async () => {
+    await window.dataSdk.init(dataHandler);
+})();
+
+// Navigation
+const menuItems = {
+    admin: [
+        { id: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard' },
+        { id: 'guru', icon: 'users', label: 'Data Guru' },
+        { id: 'rekap', icon: 'bar-chart-3', label: 'Rekapitulasi' },
+        { id: 'settings', icon: 'settings', label: 'Pengaturan' }
+    ],
+    guru: [
+        { id: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard' },
+        { id: 'absensi', icon: 'scan-line', label: 'Absensi' },
+        { id: 'riwayat', icon: 'history', label: 'Riwayat' },
+        { id: 'profil-guru', icon: 'user', label: 'Profil' }
+    ],
+    kepsek: [
+        { id: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard' },
+        { id: 'rekap', icon: 'bar-chart-3', label: 'Rekapitulasi' },
+        { id: 'profil-kepsek', icon: 'user', label: 'Profil' }
+    ]
+};
+
+let teachersList = [];
+let holidaysList = [];
+let academicYearsList = [{ id: '1', year: '2024/2025', status: 'active' }, { id: '2', year: '2023/2024', status: 'inactive' }];
+let showAddModal = false;
+let showBulkModal = false;
+let teacherPasswords = {
+    '198505152005011001': 'password123'
+};
+let currentTeacherProfile = {
+    nip: '198505152005011001',
+    name: 'Budi Santoso',
+    subject: 'Matematika',
+    username: '198505152005011001',
+    email: 'budi@smpn4gerokgak.sch.id',
+    phone: '082123456789'
+};
+
+let currentKepsekProfile = {
+    nip: '197803152003031003',
+    name: 'Ahmad Hidayat',
+    username: '197803152003031003',
+    email: 'kepsek@smpn4gerokgak.sch.id',
+    phone: '082987654321',
+    position: 'Kepala Sekolah'
+};
+
+function login(role) {
+    const username = document.getElementById('login-user').value.trim();
+    const password = document.getElementById('login-pass').value.trim();
+    const loginError = document.getElementById('login-error');
+    
+    if (!loginError) {
+        const errorDiv = document.createElement('div');
+        errorDiv.id = 'login-error';
+        errorDiv.className = 'text-red-600 text-sm text-center mb-3 hidden';
+        document.querySelector('.space-y-4').insertBefore(errorDiv, document.querySelector('.space-y-4').firstChild);
+    }
+    
+    const errorDisplay = document.getElementById('login-error');
+    errorDisplay.classList.add('hidden');
+    errorDisplay.textContent = '';
+    
+    if (!username || !password) {
+        errorDisplay.textContent = 'Username dan Password harus diisi!';
+        errorDisplay.classList.remove('hidden');
+        return;
+    }
+    
+    // Admin login
+    if (role === 'admin') {
+        if (username !== 'Admin' || password !== 'Admin123') {
+            errorDisplay.textContent = 'Username atau password admin salah!';
+            errorDisplay.classList.remove('hidden');
+            return;
+        }
+    }
+    // Kepala Sekolah login - gunakan NIP dan password dari admin
+    else if (role === 'kepsek') {
+        if (!teacherPasswords[username]) {
+            errorDisplay.textContent = 'NIP Kepala Sekolah tidak terdaftar!';
+            errorDisplay.classList.remove('hidden');
+            return;
+        }
+        
+        if (teacherPasswords[username] !== password) {
+            errorDisplay.textContent = 'Password Kepala Sekolah salah!';
+            errorDisplay.classList.remove('hidden');
+            return;
+        }
+    }
+    // Guru login dengan NIP dan password
+    else if (role === 'guru') {
+        if (!teacherPasswords[username]) {
+            errorDisplay.textContent = 'NIP Guru tidak terdaftar!';
+            errorDisplay.classList.remove('hidden');
+            return;
+        }
+        
+        if (teacherPasswords[username] !== password) {
+            errorDisplay.textContent = 'Password Guru salah!';
+            errorDisplay.classList.remove('hidden');
+            return;
+        }
+        
+        // Find teacher by NIP
+        const teacher = teachers.find(t => t.nip === username);
+        if (teacher) {
+            currentTeacherProfile.nip = teacher.nip;
+            currentTeacherProfile.name = teacher.name;
+            currentTeacherProfile.subject = teacher.subject;
+            currentTeacherProfile.username = teacher.nip;
+        }
+    }
+    
+    currentRole = role;
+    currentPage = 'dashboard';
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('main-app').classList.remove('hidden');
+    const roleLabels = { admin: 'Administrator', guru: `Guru - ${currentTeacherProfile.name}`, kepsek: 'Kepala Sekolah' };
+    document.getElementById('sidebar-role').textContent = roleLabels[role];
+    renderSidebar();
+    navigateTo('dashboard');
+    lucide.createIcons();
+}
+
+function logout() {
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('main-app').classList.add('hidden');
+    currentRole = '';
+}
+
+function renderSidebar() {
+    const items = menuItems[currentRole] || [];
+    const html = items.map(item => `
+        <button onclick="navigateTo('${item.id}')" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white transition ${currentPage === item.id ? 'active' : ''}">
+            <i data-lucide="${item.icon}" class="w-4 h-4"></i> ${item.label}
+        </button>
+    `).join('');
+    document.getElementById('sidebar-nav').innerHTML = html;
+    document.getElementById('mobile-nav').innerHTML = html;
+    lucide.createIcons();
+}
+
+function navigateTo(page) {
+    currentPage = page;
+    renderSidebar();
+    const titles = { dashboard: 'Dashboard', guru: 'Data Guru', rekap: 'Rekapitulasi Absensi', absensi: 'Absensi QR Code', riwayat: 'Riwayat Absensi', 'profil-guru': 'Profil Guru', 'profil-kepsek': 'Profil Kepala Sekolah', settings: 'Pengaturan' };
+    document.getElementById('page-title').textContent = titles[page] || '';
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    const renderers = { dashboard: renderDashboard, guru: renderGuru, rekap: renderRekap, absensi: renderAbsensi, riwayat: renderRiwayat, 'profil-guru': renderProfilGuru, 'profil-kepsek': renderProfilKepsek, settings: renderSettings };
+    if (renderers[page]) renderers[page]();
+    lucide.createIcons();
+}
+
+function toggleMobileMenu() {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+}
+
+// PAGES
+function renderDashboard() {
+    const content = document.getElementById('page-content');
+    const today = new Date().toISOString().split('T')[0];
+    const todayRecords = attendanceData.filter(r => r.date === today);
+    const presentToday = todayRecords.filter(r => r.status === 'hadir').length;
+
+    if (currentRole === 'admin' || currentRole === 'kepsek') {
+        content.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 fade-in">
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3"><div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center"><i data-lucide="users" class="w-5 h-5 text-emerald-600"></i></div><div><p class="text-2xl font-bold text-slate-800">${teachers.length}</p><p class="text-xs text-slate-500">Total Guru</p></div></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3"><div class="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center"><i data-lucide="check-circle" class="w-5 h-5 text-teal-600"></i></div><div><p class="text-2xl font-bold text-slate-800">${presentToday}</p><p class="text-xs text-slate-500">Hadir Hari Ini</p></div></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3"><div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center"><i data-lucide="alert-circle" class="w-5 h-5 text-amber-600"></i></div><div><p class="text-2xl font-bold text-slate-800">${teachers.length - presentToday}</p><p class="text-xs text-slate-500">Belum Absen</p></div></div>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3"><div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center"><i data-lucide="database" class="w-5 h-5 text-blue-600"></i></div><div><p class="text-2xl font-bold text-slate-800">${recordCount}</p><p class="text-xs text-slate-500">Total Record</p></div></div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 fade-in">
+                <h4 class="font-semibold text-slate-800 mb-4">Absensi Hari Ini</h4>
+                <div class="overflow-x-auto"><table class="w-full text-sm">
+                    <thead><tr class="text-left text-slate-500 border-b"><th class="pb-2">Nama</th><th class="pb-2">Masuk</th><th class="pb-2">Pulang</th><th class="pb-2">Status</th></tr></thead>
+                    <tbody>${teachers.map(t => {
+                        const rec = todayRecords.find(r => r.user_id === t.id);
+                        return `<tr class="border-b border-slate-100"><td class="py-2.5 font-medium text-slate-700">${t.name}</td><td class="py-2.5 text-slate-600">${rec?.time_in || '-'}</td><td class="py-2.5 text-slate-600">${rec?.time_out || '-'}</td><td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${rec ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${rec ? 'Hadir' : 'Belum'}</span></td></tr>`;
+                    }).join('')}</tbody>
+                </table></div>
+            </div>`;
+    } else {
+        const myRec = todayRecords.find(r => r.user_id === 'T001');
+        content.innerHTML = `
+            <div class="max-w-lg mx-auto fade-in">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center mb-4">
+                    <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="user" class="w-8 h-8 text-emerald-600"></i></div>
+                    <h3 class="text-xl font-bold text-slate-800">Budi Santoso</h3>
+                    <p class="text-slate-500 text-sm">Guru Matematika</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h4 class="font-semibold text-slate-800 mb-4">Status Hari Ini</h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-emerald-50 rounded-xl p-4 text-center"><p class="text-xs text-slate-500 mb-1">Masuk</p><p class="text-lg font-bold text-emerald-700">${myRec?.time_in || '--:--'}</p></div>
+                        <div class="bg-cyan-50 rounded-xl p-4 text-center"><p class="text-xs text-slate-500 mb-1">Pulang</p><p class="text-lg font-bold text-cyan-700">${myRec?.time_out || '--:--'}</p></div>
+                    </div>
+                    ${!myRec ? '<button onclick="navigateTo(\'absensi\')" class="w-full mt-4 py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition">Absen Sekarang</button>' : '<p class="text-center mt-4 text-sm text-emerald-600 font-medium">✓ Anda sudah absen hari ini</p>'}
+                </div>
+            </div>`;
+    }
+    lucide.createIcons();
+}
+
+function renderGuru() {
+    const content = document.getElementById('page-content');
+    content.innerHTML = `
+        <div class="fade-in space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
+                <h2 class="text-xl font-bold text-slate-800">Manajemen Data Guru</h2>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="openAddTeacherModal()" class="flex-1 sm:flex-none flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Tambah Guru
+                    </button>
+                    <button onclick="openBulkAddModal()" class="flex-1 sm:flex-none flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition text-sm font-medium">
+                        <i data-lucide="users-plus" class="w-4 h-4"></i> Bulk Add
+                    </button>
+                    ${teachersList.length > 0 ? `<button onclick="deleteAllTeachers()" class="flex-1 sm:flex-none flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm font-medium">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua
+                    </button>` : ''}
+                </div>
+            </div>
+
+            <!-- Add Teacher Modal -->
+            <div id="add-teacher-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeAddTeacherModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Tambah Guru Baru</h3>
+                        <button onclick="closeAddTeacherModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">NIP Guru</label>
+                            <input type="text" id="new-teacher-id" placeholder="198505152005011001" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Guru</label>
+                            <input type="text" id="new-teacher-name" placeholder="Nama lengkap" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Mata Pelajaran</label>
+                            <input type="text" id="new-teacher-subject" placeholder="Contoh: Matematika" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Password Awal</label>
+                            <input type="text" id="new-teacher-password" placeholder="Password default (opsional)" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                            <p class="text-xs text-slate-400 mt-1">Biarkan kosong untuk auto-generate</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="closeAddTeacherModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="saveNewTeacher()" class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium">Simpan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bulk Add Modal -->
+            <div id="bulk-add-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeBulkAddModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Tambah Guru Massal</h3>
+                        <button onclick="closeBulkAddModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-3">Format: NIP|Nama|Mapel (satu baris per guru)</p>
+                    <textarea id="bulk-teacher-data" placeholder="198505152005011001|Nama Guru 1|Matematika&#10;198607202006042002|Nama Guru 2|Bahasa Inggris" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm h-32"></textarea>
+                    <div id="bulk-error" class="text-red-600 text-xs mt-2 hidden"></div>
+                    <div class="flex gap-2 mt-4">
+                        <button onclick="closeBulkAddModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="saveBulkTeachers()" class="flex-1 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition text-sm font-medium">Tambah</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Confirmation Modal -->
+            <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeDeleteConfirm()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm">
+                    <h3 class="text-lg font-bold text-slate-800 mb-2" id="delete-modal-title">Hapus Guru</h3>
+                    <p class="text-slate-600 text-sm mb-4" id="delete-modal-message"></p>
+                    <div class="flex gap-2">
+                        <button onclick="closeDeleteConfirm()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="confirmDelete()" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm font-medium">Hapus</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reset Password Modal -->
+            <div id="reset-password-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeResetPasswordModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Reset Password Guru</h3>
+                        <button onclick="closeResetPasswordModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Guru</label>
+                            <input type="text" id="reset-teacher-name" disabled class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-sm text-slate-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Password Baru</label>
+                            <input type="text" id="reset-password-input" placeholder="Masukkan password baru" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                            <p class="text-xs text-slate-400 mt-1">Biarkan kosong untuk auto-generate</p>
+                        </div>
+                    </div>
+                    <div id="reset-password-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                    <div class="flex gap-2">
+                        <button onclick="closeResetPasswordModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="confirmResetPassword()" class="flex-1 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition text-sm font-medium">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm fade-in">
+                <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+                    <h4 class="font-semibold text-slate-800">Daftar Guru (${teachersList.length})</h4>
+                </div>
+                ${teachersList.length === 0 ? '<p class="p-5 text-slate-500 text-sm">Belum ada data guru. Tambahkan guru baru.</p>' : `
+                <div class="overflow-x-auto"><table class="w-full text-sm">
+                    <thead><tr class="text-left text-slate-500 border-b bg-slate-50"><th class="px-5 py-3">NIP</th><th class="px-5 py-3">Nama</th><th class="px-5 py-3">Mata Pelajaran</th><th class="px-5 py-3">Aksi</th></tr></thead>
+                    <tbody>${teachersList.map(t => `<tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="px-5 py-3 text-slate-600 font-medium">${t.id}</td>
+                        <td class="px-5 py-3 font-medium text-slate-800">${t.name}</td>
+                        <td class="px-5 py-3 text-slate-600">${t.subject}</td>
+                        <td class="px-5 py-3 flex gap-2">
+                            <button onclick="openResetPasswordModal('${t.id}')" class="text-orange-600 hover:text-orange-700 font-medium text-xs">Reset Password</button>
+                            <button onclick="deleteTeacher('${t.id}')" class="text-red-600 hover:text-red-700 font-medium text-xs">Hapus</button>
+                        </td>
+                    </tr>`).join('')}</tbody>
+                </table></div>
+                `}
+            </div>
+        </div>`;
+    lucide.createIcons();
+}
+
+let deleteTargetId = null;
+let deleteAll = false;
+
+function openAddTeacherModal() {
+    document.getElementById('add-teacher-modal').classList.remove('hidden');
+    document.getElementById('new-teacher-id').focus();
+}
+
+function closeAddTeacherModal() {
+    document.getElementById('add-teacher-modal').classList.add('hidden');
+    document.getElementById('new-teacher-id').value = '';
+    document.getElementById('new-teacher-name').value = '';
+    document.getElementById('new-teacher-subject').value = '';
+}
+
+function openBulkAddModal() {
+    document.getElementById('bulk-add-modal').classList.remove('hidden');
+    document.getElementById('bulk-teacher-data').focus();
+}
+
+function closeBulkAddModal() {
+    document.getElementById('bulk-add-modal').classList.add('hidden');
+    document.getElementById('bulk-teacher-data').value = '';
+    document.getElementById('bulk-error').classList.add('hidden');
+}
+
+function saveNewTeacher() {
+    const nip = document.getElementById('new-teacher-id').value.trim();
+    const name = document.getElementById('new-teacher-name').value.trim();
+    const subject = document.getElementById('new-teacher-subject').value.trim();
+    let password = document.getElementById('new-teacher-password').value.trim();
+
+    if (!nip || !name || !subject) {
+        alert('NIP, Nama, dan Mata Pelajaran harus diisi!');
+        return;
+    }
+
+    if (teachersList.find(t => t.id === nip)) {
+        alert('NIP guru sudah terdaftar!');
+        return;
+    }
+
+    // Auto-generate password jika kosong
+    if (!password) {
+        password = 'guru' + Math.random().toString(36).substr(2, 9);
+    }
+
+    teachersList.push({ id: nip, name, subject });
+    teacherPasswords[nip] = password;
+    
+    closeAddTeacherModal();
+    renderGuru();
+}
+
+function saveBulkTeachers() {
+    const data = document.getElementById('bulk-teacher-data').value.trim();
+    const errorEl = document.getElementById('bulk-error');
+    errorEl.classList.add('hidden');
+
+    if (!data) {
+        errorEl.textContent = 'Data tidak boleh kosong!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    const lines = data.split('\n').filter(l => l.trim());
+    let addedCount = 0;
+
+    for (const line of lines) {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length !== 3) {
+            errorEl.textContent = `Baris "${line.substring(0, 30)}..." format salah!`;
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        const [nip, name, subject] = parts;
+        if (!nip || !name || !subject) {
+            errorEl.textContent = 'Ada field yang kosong!';
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        if (teachersList.find(t => t.id === nip)) {
+            errorEl.textContent = `NIP "${nip}" sudah ada!`;
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        teachersList.push({ id: nip, name, subject });
+        // Auto-generate password untuk bulk add
+        const password = 'guru' + Math.random().toString(36).substr(2, 9);
+        teacherPasswords[nip] = password;
+        addedCount++;
+    }
+
+    closeBulkAddModal();
+    renderGuru();
+}
+
+function deleteTeacher(teacherId) {
+    deleteTargetId = teacherId;
+    deleteAll = false;
+    const teacher = teachersList.find(t => t.id === teacherId);
+    document.getElementById('delete-modal-title').textContent = 'Hapus Guru';
+    document.getElementById('delete-modal-message').textContent = `Yakin hapus "${teacher.name}"? Data absensi terkait akan tetap tersimpan.`;
+    document.getElementById('delete-confirm-modal').classList.remove('hidden');
+}
+
+function deleteAllTeachers() {
+    deleteAll = true;
+    deleteTargetId = null;
+    document.getElementById('delete-modal-title').textContent = 'Hapus Semua Guru';
+    document.getElementById('delete-modal-message').textContent = `Yakin hapus ${teachersList.length} guru? Tindakan ini tidak bisa dibatalkan. Data absensi terkait akan tetap tersimpan.`;
+    document.getElementById('delete-confirm-modal').classList.remove('hidden');
+}
+
+function closeDeleteConfirm() {
+    document.getElementById('delete-confirm-modal').classList.add('hidden');
+    deleteTargetId = null;
+    deleteAll = false;
+}
+
+function confirmDelete() {
+    if (deleteAll) {
+        teachersList = [];
+        // Also delete their passwords
+        teachersList.forEach(t => delete teacherPasswords[t.id]);
+    } else if (deleteTargetId) {
+        delete teacherPasswords[deleteTargetId];
+        teachersList = teachersList.filter(t => t.id !== deleteTargetId);
+    }
+    closeDeleteConfirm();
+    renderGuru();
+}
+
+function renderAbsensi() {
+    const content = document.getElementById('page-content');
+    const today = new Date().toISOString().split('T')[0];
+    const myRec = attendanceData.find(r => r.user_id === 'T001' && r.date === today);
+
+    content.innerHTML = `
+        <div class="max-w-2xl mx-auto fade-in space-y-6">
+            <!-- Map Section -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-200">
+                    <h4 class="font-semibold text-slate-800">📍 Lokasi Absensi</h4>
+                    <p class="text-xs text-slate-500 mt-1">Klik tombol di bawah untuk mendapatkan lokasi GPS Anda</p>
+                </div>
+                <div id="map-container" class="w-full h-80 bg-slate-100 relative">
+                    <div id="attendance-map" class="w-full h-full"></div>
+                    <div id="map-loading" class="absolute inset-0 flex items-center justify-center bg-slate-100">
+                        <div class="text-center">
+                            <div class="w-12 h-12 mx-auto mb-3 border-4 border-slate-300 border-t-emerald-600 rounded-full animate-spin"></div>
+                            <p class="text-sm text-slate-600">Memproses lokasi...</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="location-info" class="p-4 bg-slate-50 border-t border-slate-200 hidden">
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                            <p class="text-slate-500 text-xs">Latitude</p>
+                            <p id="location-lat" class="font-medium text-slate-800">-</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs">Longitude</p>
+                            <p id="location-lng" class="font-medium text-slate-800">-</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs">Akurasi</p>
+                            <p id="location-accuracy" class="font-medium text-slate-800">-</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-500 text-xs">Lokasi</p>
+                            <p id="location-address" class="font-medium text-slate-800 truncate">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Actions -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center">
+                <h4 class="font-bold text-lg text-slate-800 mb-4">Absensi Hari Ini</h4>
+                <div id="absensi-status" class="mb-4 p-4 rounded-xl bg-slate-50">
+                    ${myRec && myRec.time_in && !myRec.time_out ? `
+                        <div class="space-y-2 mb-4">
+                            <p class="text-sm text-slate-600">Anda sudah absen masuk</p>
+                            <div class="flex items-center justify-center gap-2 bg-emerald-100 text-emerald-700 px-3 py-2 rounded-lg w-fit mx-auto">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                <span class="text-sm font-medium">${myRec.time_in}</span>
+                            </div>
+                        </div>
+                    ` : myRec && myRec.time_out ? `
+                        <div class="space-y-2">
+                            <p class="text-sm text-slate-600 mb-3">Absensi hari ini selesai</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-emerald-100 text-emerald-700 px-3 py-2 rounded-lg">
+                                    <p class="text-xs text-slate-600">Masuk</p>
+                                    <p class="font-semibold">${myRec.time_in}</p>
+                                </div>
+                                <div class="bg-cyan-100 text-cyan-700 px-3 py-2 rounded-lg">
+                                    <p class="text-xs text-slate-600">Pulang</p>
+                                    <p class="font-semibold">${myRec.time_out}</p>
+                                </div>
+                            </div>
+                        </div>
+                    ` : `
+                        <p class="text-sm text-slate-600">Belum ada absensi hari ini</p>
+                    `}
+                </div>
+
+                <div class="space-y-2">
+                    ${!myRec || !myRec.time_in ? `
+                        <button onclick="getLocationAndAbsenMasuk()" class="w-full py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition flex items-center justify-center gap-2" id="btn-masuk">
+                            <i data-lucide="map-pin" class="w-5 h-5"></i> Absen Masuk + Lokasi GPS
+                        </button>
+                    ` : myRec && myRec.time_in && !myRec.time_out ? `
+                        <button onclick="getLocationAndAbsenPulang()" class="w-full py-3 bg-cyan-600 text-white rounded-xl font-semibold hover:bg-cyan-700 transition flex items-center justify-center gap-2" id="btn-pulang">
+                            <i data-lucide="map-pin" class="w-5 h-5"></i> Absen Pulang + Lokasi GPS
+                        </button>
+                    ` : ''}
+                </div>
+
+                <div id="absensi-feedback" class="mt-4"></div>
+            </div>
+
+            <!-- Selfie Modal -->
+            <div id="selfie-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeSelfieModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Verifikasi Foto Selfie</h3>
+                        <button onclick="closeSelfieModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4">Ambil foto selfie Anda di lokasi yang ditentukan untuk verifikasi kehadiran.</p>
+                    
+                    <div id="selfie-container" class="mb-4">
+                        <div id="camera-feed" class="w-full bg-slate-900 rounded-xl mb-3 overflow-hidden">
+                            <video id="video-preview" class="w-full h-64 object-cover" playsinline></video>
+                        </div>
+                        <input type="file" id="selfie-input" accept="image/*" capture="user" class="hidden">
+                        <button onclick="openSelfieCamera()" class="w-full py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-medium mb-2" id="btn-open-camera">
+                            <i data-lucide="camera" class="w-4 h-4 inline mr-1"></i>Ambil Foto
+                        </button>
+                        <button onclick="captureFrame()" class="w-full py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium hidden" id="btn-capture">
+                            <i data-lucide="circle" class="w-4 h-4 inline mr-1"></i>Potret
+                        </button>
+                    </div>
+
+                    <canvas id="selfie-canvas" class="hidden"></canvas>
+                    
+                    <div id="selfie-preview" class="mb-4 hidden">
+                        <img id="preview-img" src="" alt="Selfie Preview" class="w-full h-64 object-cover rounded-lg">
+                        <p class="text-xs text-slate-500 text-center mt-2">Foto siap dikirim</p>
+                    </div>
+
+                    <div id="selfie-error" class="text-red-600 text-xs mb-2 hidden"></div>
+
+                    <div class="flex gap-2">
+                        <button onclick="closeSelfieModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="submitSelfie()" class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium" id="btn-submit-selfie">Kirim</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    lucide.createIcons();
+    initializeMapContainer();
+}
+
+let selfieData = null;
+let videoStream = null;
+let currentUserLocation = null;
+let attendanceMap = null;
+
+// Map initialization
+function initializeMapContainer() {
+    const mapContainer = document.getElementById('attendance-map');
+    if (!mapContainer || !window.google) return;
+
+    // Show default map centered on school
+    const schoolLocation = { lat: -8.1246, lng: 115.3935 }; // Bali coordinates
+    
+    attendanceMap = new google.maps.Map(mapContainer, {
+        zoom: 16,
+        center: schoolLocation,
+        mapTypeControl: true,
+        fullscreenControl: true,
+        streetViewControl: false
+    });
+
+    // Add school marker
+    new google.maps.Marker({
+        position: schoolLocation,
+        map: attendanceMap,
+        title: 'SMP Negeri 4 Gerokgak',
+        icon: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+    });
+
+    document.getElementById('map-loading').classList.add('hidden');
+    document.getElementById('location-info').classList.remove('hidden');
+}
+
+// Get location and absen masuk
+function getLocationAndAbsenMasuk() {
+    const btn = document.getElementById('btn-masuk');
+    if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                currentUserLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude,
+                    accuracy: Math.round(position.coords.accuracy)
+                };
+                updateMapWithLocation();
+                openSelfieModal();
+                if (btn) { btn.disabled = false; btn.textContent = 'Absen Masuk + Lokasi GPS'; }
+            },
+            (error) => {
+                console.error('Error getting location:', error);
+                document.getElementById('absensi-feedback').innerHTML = '<p class="text-red-600 text-sm">⚠️ Tidak dapat mengakses GPS. Pastikan izin lokasi diaktifkan.</p>';
+                if (btn) { btn.disabled = false; btn.textContent = 'Absen Masuk + Lokasi GPS'; }
+            }
+        );
+    } else {
+        document.getElementById('absensi-feedback').innerHTML = '<p class="text-red-600 text-sm">⚠️ Browser Anda tidak mendukung GPS.</p>';
+        if (btn) { btn.disabled = false; btn.textContent = 'Absen Masuk + Lokasi GPS'; }
+    }
+}
+
+// Get location and absen pulang
+function getLocationAndAbsenPulang() {
+    const btn = document.getElementById('btn-pulang');
+    if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                currentUserLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude,
+                    accuracy: Math.round(position.coords.accuracy)
+                };
+                updateMapWithLocation();
+                recordPulangWithLocation();
+                if (btn) { btn.disabled = false; btn.textContent = 'Absen Pulang + Lokasi GPS'; }
+            },
+            (error) => {
+                console.error('Error getting location:', error);
+                document.getElementById('absensi-feedback').innerHTML = '<p class="text-red-600 text-sm">⚠️ Tidak dapat mengakses GPS. Pastikan izin lokasi diaktifkan.</p>';
+                if (btn) { btn.disabled = false; btn.textContent = 'Absen Pulang + Lokasi GPS'; }
+            }
+        );
+    } else {
+        document.getElementById('absensi-feedback').innerHTML = '<p class="text-red-600 text-sm">⚠️ Browser Anda tidak mendukung GPS.</p>';
+        if (btn) { btn.disabled = false; btn.textContent = 'Absen Pulang + Lokasi GPS'; }
+    }
+}
+
+// Update map with user location
+function updateMapWithLocation() {
+    if (!attendanceMap || !currentUserLocation) return;
+
+    const userLocation = { lat: currentUserLocation.lat, lng: currentUserLocation.lng };
+    
+    // Center map on user location
+    attendanceMap.setCenter(userLocation);
+
+    // Add user marker
+    new google.maps.Marker({
+        position: userLocation,
+        map: attendanceMap,
+        title: 'Lokasi Anda',
+        icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
+    });
+
+    // Update location info
+    document.getElementById('location-lat').textContent = currentUserLocation.lat.toFixed(6);
+    document.getElementById('location-lng').textContent = currentUserLocation.lng.toFixed(6);
+    document.getElementById('location-accuracy').textContent = currentUserLocation.accuracy + ' m';
+    document.getElementById('location-address').textContent = `${currentUserLocation.lat.toFixed(4)}, ${currentUserLocation.lng.toFixed(4)}`;
+}
+
+async function recordMasuk() {
+    const btn = document.getElementById('btn-masuk');
+    if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
+    if (recordCount >= 999) {
+        document.getElementById('absensi-feedback').innerHTML = '<p class="text-red-600 text-sm">Batas data tercapai (999). Hubungi admin.</p>';
+        return;
+    }
+    // Buka modal selfie setelah scan QR
+    openSelfieModal();
+    if (btn) { btn.disabled = false; btn.textContent = 'Absen Masuk'; }
+}
+
+function openSelfieModal() {
+    document.getElementById('selfie-modal').classList.remove('hidden');
+    document.getElementById('selfie-preview').classList.add('hidden');
+    document.getElementById('selfie-error').classList.add('hidden');
+    selfieData = null;
+}
+
+function closeSelfieModal() {
+    document.getElementById('selfie-modal').classList.add('hidden');
+    if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+        videoStream = null;
+    }
+    document.getElementById('video-preview').srcObject = null;
+    document.getElementById('btn-open-camera').classList.remove('hidden');
+    document.getElementById('btn-capture').classList.add('hidden');
+    document.getElementById('selfie-preview').classList.add('hidden');
+}
+
+function openSelfieCamera() {
+    const video = document.getElementById('video-preview');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } })
+        .then(stream => {
+            videoStream = stream;
+            video.srcObject = stream;
+            document.getElementById('btn-open-camera').classList.add('hidden');
+            document.getElementById('btn-capture').classList.remove('hidden');
+        })
+        .catch(err => {
+            console.error('Error accessing camera:', err);
+            document.getElementById('selfie-error').textContent = 'Tidak dapat mengakses kamera. Gunakan tombol Ambil Foto untuk upload.';
+            document.getElementById('selfie-error').classList.remove('hidden');
+            document.getElementById('selfie-input').click();
+        });
+}
+
+function captureFrame() {
+    const video = document.getElementById('video-preview');
+    const canvas = document.getElementById('selfie-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+    
+    selfieData = canvas.toDataURL('image/jpeg');
+    
+    // Hentikan stream
+    if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+        videoStream = null;
+    }
+    
+    // Tampilkan preview
+    document.getElementById('preview-img').src = selfieData;
+    document.getElementById('btn-open-camera').classList.add('hidden');
+    document.getElementById('btn-capture').classList.add('hidden');
+    document.getElementById('video-preview').srcObject = null;
+    document.getElementById('selfie-preview').classList.remove('hidden');
+}
+
+document.addEventListener('change', function(e) {
+    if (e.target.id === 'selfie-input') {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                selfieData = event.target.result;
+                document.getElementById('preview-img').src = selfieData;
+                document.getElementById('btn-open-camera').classList.add('hidden');
+                document.getElementById('btn-capture').classList.add('hidden');
+                document.getElementById('selfie-preview').classList.remove('hidden');
+                if (videoStream) {
+                    videoStream.getTracks().forEach(track => track.stop());
+                    videoStream = null;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+})
+
+async function submitSelfie() {
+    const errorEl = document.getElementById('selfie-error');
+    errorEl.classList.add('hidden');
+
+    if (!selfieData) {
+        errorEl.textContent = 'Silakan ambil foto terlebih dahulu!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (!currentUserLocation) {
+        errorEl.textContent = 'Lokasi GPS belum didapatkan. Coba lagi.';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    const btn = document.getElementById('btn-submit-selfie');
+    btn.disabled = true;
+    btn.textContent = 'Mengirim...';
+
+    if (recordCount >= 999) {
+        errorEl.textContent = 'Batas data tercapai (999). Hubungi admin.';
+        errorEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Kirim';
+        return;
+    }
+
+    const now = new Date();
+    const result = await window.dataSdk.create({
+        type: 'attendance',
+        user_id: 'T001',
+        user_name: 'Budi Santoso',
+        role: 'guru',
+        date: now.toISOString().split('T')[0],
+        time_in: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        time_out: '',
+        status: 'hadir',
+        school: 'SMP Negeri 4 Gerokgak',
+        latitude: currentUserLocation.lat.toString(),
+        longitude: currentUserLocation.lng.toString(),
+        accuracy: currentUserLocation.accuracy.toString()
+    });
+
+    if (result.isOk) {
+        closeSelfieModal();
+        document.getElementById('absensi-feedback').innerHTML = '<p class="text-emerald-600 text-sm font-medium mt-2">✓ Absen masuk dengan GPS & selfie berhasil!</p>';
+        setTimeout(() => renderAbsensi(), 1500);
+    } else {
+        errorEl.textContent = 'Gagal menyimpan. Coba lagi.';
+        errorEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Kirim';
+    }
+}
+
+async function recordPulangWithLocation() {
+    if (!currentUserLocation) {
+        document.getElementById('absensi-feedback').innerHTML = '<p class="text-red-600 text-sm">Gagal mendapatkan lokasi GPS.</p>';
+        return;
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    const rec = attendanceData.find(r => r.user_id === 'T001' && r.date === today && !r.time_out);
+    
+    if (!rec) return;
+
+    const now = new Date();
+    const updated = { 
+        ...rec, 
+        time_out: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        latitude: currentUserLocation.lat.toString(),
+        longitude: currentUserLocation.lng.toString(),
+        accuracy: currentUserLocation.accuracy.toString()
+    };
+
+    const result = await window.dataSdk.update(updated);
+    
+    if (result.isOk) {
+        document.getElementById('absensi-feedback').innerHTML = '<p class="text-emerald-600 text-sm font-medium mt-2">✓ Absen pulang dengan GPS berhasil!</p>';
+        setTimeout(() => renderAbsensi(), 1000);
+    } else {
+        document.getElementById('absensi-feedback').innerHTML = '<p class="text-red-600 text-sm">Gagal menyimpan. Coba lagi.</p>';
+    }
+}
+
+function renderRiwayat() {
+    const content = document.getElementById('page-content');
+    const myRecords = attendanceData.filter(r => r.user_id === 'T001').sort((a, b) => b.date.localeCompare(a.date));
+    content.innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm fade-in">
+            <div class="p-5 border-b border-slate-200"><h4 class="font-semibold text-slate-800">Riwayat Absensi</h4></div>
+            ${myRecords.length === 0 ? '<p class="p-5 text-slate-500 text-sm">Belum ada riwayat absensi.</p>' : `
+            <div class="overflow-x-auto"><table class="w-full text-sm">
+                <thead><tr class="text-left text-slate-500 border-b bg-slate-50"><th class="px-5 py-3">Tanggal</th><th class="px-5 py-3">Masuk</th><th class="px-5 py-3">Pulang</th><th class="px-5 py-3">Status</th></tr></thead>
+                <tbody>${myRecords.map(r => `<tr class="border-b border-slate-100"><td class="px-5 py-3 text-slate-700">${r.date}</td><td class="px-5 py-3 text-slate-600">${r.time_in || '-'}</td><td class="px-5 py-3 text-slate-600">${r.time_out || '-'}</td><td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Hadir</span></td></tr>`).join('')}</tbody>
+            </table></div>`}
+        </div>`;
+    lucide.createIcons();
+}
+
+function renderRekap() {
+    const content = document.getElementById('page-content');
+    const summary = teachers.map(t => {
+        const recs = attendanceData.filter(r => r.user_id === t.id);
+        return { ...t, total: recs.length, late: 0 };
+    });
+    content.innerHTML = `
+        <div class="fade-in space-y-4">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                <div class="flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center mb-4">
+                    <h4 class="font-semibold text-slate-800">Rekapitulasi Kehadiran</h4>
+                    <div class="flex gap-2 flex-wrap w-full sm:w-auto">
+                        <button onclick="exportToPDF()" class="flex items-center gap-2 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-xs font-medium">
+                            <i data-lucide="file-pdf" class="w-4 h-4"></i> PDF
+                        </button>
+                        <button onclick="exportToWord()" class="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-xs font-medium">
+                            <i data-lucide="file-text" class="w-4 h-4"></i> Word
+                        </button>
+                        <button onclick="exportToExcel()" class="flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-xs font-medium">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Excel
+                        </button>
+                        <button onclick="exportToGoogleSheets()" class="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition text-xs font-medium">
+                            <i data-lucide="share-2" class="w-4 h-4"></i> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm fade-in">
+                <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+                    <h4 class="font-semibold text-slate-800">Data Kehadiran Guru</h4>
+                    <span class="text-sm text-slate-500">${attendanceData.length} record</span>
+                </div>
+                <div class="overflow-x-auto"><table class="w-full text-sm" id="rekap-table">
+                    <thead><tr class="text-left text-slate-500 border-b bg-slate-50"><th class="px-5 py-3">Nama</th><th class="px-5 py-3">Mapel</th><th class="px-5 py-3">Total Hadir</th></tr></thead>
+                    <tbody>${summary.map(s => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="px-5 py-3 font-medium text-slate-800">${s.name}</td><td class="px-5 py-3 text-slate-600">${s.subject}</td><td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">${s.total} hari</span></td></tr>`).join('')}</tbody>
+                </table></div>
+            </div>
+        </div>`;
+    lucide.createIcons();
+}
+
+function renderSettings() {
+    const content = document.getElementById('page-content');
+    
+    if (currentRole === 'admin') {
+        // Admin Settings - Tahun Ajaran Management
+        content.innerHTML = `
+            <div class="fade-in space-y-6">
+                <!-- Tahun Ajaran Management -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+                    <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+                        <h4 class="font-semibold text-slate-800">Manajemen Tahun Ajaran</h4>
+                        <button onclick="openAddAcademicYearModal()" class="flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-xs font-medium">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Tahun
+                        </button>
+                    </div>
+
+                    <!-- Add Academic Year Modal -->
+                    <div id="add-academic-year-modal" class="fixed inset-0 z-50 hidden">
+                        <div class="absolute inset-0 bg-black/50" onclick="closeAddAcademicYearModal()"></div>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-bold text-slate-800">Tambah Tahun Ajaran</h3>
+                                <button onclick="closeAddAcademicYearModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                            </div>
+                            <div class="space-y-3 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Tahun Ajaran</label>
+                                    <input type="text" id="new-year-input" placeholder="Contoh: 2025/2026" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                                    <select id="new-year-status" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                                        <option value="inactive">Nonaktif</option>
+                                        <option value="active">Aktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="academic-year-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                            <div class="flex gap-2">
+                                <button onclick="closeAddAcademicYearModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                                <button onclick="saveNewAcademicYear()" class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium">Simpan</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Edit Academic Year Modal -->
+                    <div id="edit-academic-year-modal" class="fixed inset-0 z-50 hidden">
+                        <div class="absolute inset-0 bg-black/50" onclick="closeEditAcademicYearModal()"></div>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-bold text-slate-800">Edit Tahun Ajaran</h3>
+                                <button onclick="closeEditAcademicYearModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                            </div>
+                            <div class="space-y-3 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Tahun Ajaran</label>
+                                    <input type="text" id="edit-year-input" placeholder="Contoh: 2025/2026" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                                    <select id="edit-year-status" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                                        <option value="inactive">Nonaktif</option>
+                                        <option value="active">Aktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="edit-academic-year-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                            <div class="flex gap-2">
+                                <button onclick="closeEditAcademicYearModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                                <button onclick="saveEditAcademicYear()" class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium">Simpan</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Delete Confirmation Modal -->
+                    <div id="delete-academic-year-modal" class="fixed inset-0 z-50 hidden">
+                        <div class="absolute inset-0 bg-black/50" onclick="closeDeleteAcademicYearConfirm()"></div>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm">
+                            <h3 class="text-lg font-bold text-slate-800 mb-2">Hapus Tahun Ajaran</h3>
+                            <p class="text-slate-600 text-sm mb-4" id="delete-year-message"></p>
+                            <div class="flex gap-2">
+                                <button onclick="closeDeleteAcademicYearConfirm()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                                <button onclick="confirmDeleteAcademicYear()" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm font-medium">Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${academicYearsList.length === 0 ? '<p class="p-5 text-slate-500 text-sm">Belum ada tahun ajaran.</p>' : `
+                    <div class="overflow-x-auto"><table class="w-full text-sm">
+                        <thead><tr class="text-left text-slate-500 border-b bg-slate-50"><th class="px-5 py-3">Tahun Ajaran</th><th class="px-5 py-3">Status</th><th class="px-5 py-3">Aksi</th></tr></thead>
+                        <tbody>${academicYearsList.map(year => `<tr class="border-b border-slate-100 hover:bg-slate-50">
+                            <td class="px-5 py-3 font-semibold text-slate-800">${year.year}</td>
+                            <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${year.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${year.status === 'active' ? '✓ Aktif' : 'Nonaktif'}</span></td>
+                            <td class="px-5 py-3 flex gap-2">
+                                <button onclick="openEditAcademicYearModal('${year.id}')" class="text-blue-600 hover:text-blue-700 font-medium text-xs">Edit</button>
+                                <button onclick="openDeleteAcademicYearConfirm('${year.id}')" class="text-red-600 hover:text-red-700 font-medium text-xs">Hapus</button>
+                            </td>
+                        </tr>`).join('')}</tbody>
+                    </table></div>
+                    `}
+                </div>
+
+                <!-- School Information -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                    <h4 class="font-semibold text-slate-800 mb-4">Informasi Sekolah</h4>
+                    <div class="space-y-3">
+                        <div class="p-3 bg-slate-50 rounded-lg">
+                            <p class="text-slate-500 text-xs mb-1">Nama Sekolah</p>
+                            <p class="text-slate-800 font-medium">SMP Negeri 4 Gerokgak</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg">
+                            <p class="text-slate-500 text-xs mb-1">Kota/Kabupaten</p>
+                            <p class="text-slate-800 font-medium">Kabupaten Buleleng, Bali</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg">
+                            <p class="text-slate-500 text-xs mb-1">Total Guru Terdaftar</p>
+                            <p class="text-slate-800 font-medium">${teachers.length} Guru</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg">
+                            <p class="text-slate-500 text-xs mb-1">Total Data Absensi</p>
+                            <p class="text-slate-800 font-medium">${attendanceData.length} Record</p>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+    } else {
+        // Guru Settings
+        content.innerHTML = `
+            <div class="max-w-2xl fade-in space-y-4">
+                <!-- Tahun Pelajaran -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                    <h4 class="font-semibold text-slate-800 mb-4">Tahun Pelajaran</h4>
+                    <div class="flex items-center justify-between p-3 bg-emerald-50 rounded-lg">
+                        <span class="font-medium text-slate-700">2024/2025</span>
+                        <span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full">Aktif</span>
+                    </div>
+                </div>
+
+                <!-- Hari Libur Nasional -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+                    <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+                        <h4 class="font-semibold text-slate-800">Hari Libur Nasional</h4>
+                        <button onclick="openAddHolidayModal()" class="flex items-center gap-1 px-3 py-1 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-xs font-medium">
+                            <i data-lucide="plus" class="w-3 h-3"></i> Tambah
+                        </button>
+                    </div>
+
+                    <!-- Add Holiday Modal -->
+                    <div id="add-holiday-modal" class="fixed inset-0 z-50 hidden">
+                        <div class="absolute inset-0 bg-black/50" onclick="closeAddHolidayModal()"></div>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-bold text-slate-800">Tambah Hari Libur</h3>
+                                <button onclick="closeAddHolidayModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                            </div>
+                            <div class="space-y-3 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Nama Hari Libur</label>
+                                    <input type="text" id="holiday-name" placeholder="Contoh: Hari Kemerdekaan" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Tanggal</label>
+                                    <input type="date" id="holiday-date" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Tipe</label>
+                                    <select id="holiday-type" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                                        <option value="nasional">Nasional</option>
+                                        <option value="sekolah">Sekolah</option>
+                                        <option value="lingkungan">Lingkungan</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="holiday-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                            <div class="flex gap-2">
+                                <button onclick="closeAddHolidayModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                                <button onclick="saveNewHoliday()" class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium">Simpan</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${holidaysList.length === 0 ? '<p class="p-5 text-slate-500 text-sm">Belum ada hari libur. Tambahkan hari libur baru.</p>' : `
+                    <div class="overflow-x-auto"><table class="w-full text-sm">
+                        <thead><tr class="text-left text-slate-500 border-b bg-slate-50"><th class="px-5 py-3">Nama</th><th class="px-5 py-3">Tanggal</th><th class="px-5 py-3">Tipe</th><th class="px-5 py-3">Aksi</th></tr></thead>
+                        <tbody>${holidaysList.sort((a, b) => a.date.localeCompare(b.date)).map(h => `<tr class="border-b border-slate-100 hover:bg-slate-50">
+                            <td class="px-5 py-3 font-medium text-slate-800">${h.name}</td>
+                            <td class="px-5 py-3 text-slate-600">${new Date(h.date).toLocaleDateString('id-ID', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}</td>
+                            <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${h.type === 'nasional' ? 'bg-red-100 text-red-700' : h.type === 'sekolah' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}">${h.type === 'nasional' ? 'Nasional' : h.type === 'sekolah' ? 'Sekolah' : 'Lingkungan'}</span></td>
+                            <td class="px-5 py-3"><button onclick="deleteHoliday('${h.id}')" class="text-red-600 hover:text-red-700 font-medium text-xs">Hapus</button></td>
+                        </tr>`).join('')}</tbody>
+                    </table></div>
+                    `}
+                </div>
+            </div>`;
+    }
+    lucide.createIcons();
+}
+
+function renderProfilGuru() {
+    const content = document.getElementById('page-content');
+    content.innerHTML = `
+        <div class="max-w-2xl fade-in space-y-6">
+            <!-- Profile Card -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="user" class="w-8 h-8 text-emerald-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">${currentTeacherProfile.name}</h3>
+                        <p class="text-slate-500 text-sm">${currentTeacherProfile.subject}</p>
+                        <p class="text-xs text-slate-400 mt-1">NIP: ${currentTeacherProfile.nip}</p>
+                    </div>
+                </div>
+                <button onclick="openEditProfileModal()" class="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium">
+                    <i data-lucide="edit" class="w-4 h-4"></i> Edit Profil
+                </button>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                <h4 class="font-semibold text-slate-800 mb-4">Informasi Kontak</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-500"></i>
+                        <div class="text-sm">
+                            <p class="text-slate-500 text-xs">Email</p>
+                            <p class="text-slate-800 font-medium">${currentTeacherProfile.email}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+                        <i data-lucide="phone" class="w-4 h-4 text-slate-500"></i>
+                        <div class="text-sm">
+                            <p class="text-slate-500 text-xs">Telepon</p>
+                            <p class="text-slate-800 font-medium">${currentTeacherProfile.phone}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Settings -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                <h4 class="font-semibold text-slate-800 mb-4">Pengaturan Akun</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                        <div class="text-sm">
+                            <p class="text-slate-700 font-medium">Username</p>
+                            <p class="text-slate-500 text-xs">${currentTeacherProfile.username}</p>
+                        </div>
+                        <button onclick="openChangeUsernameModal()" class="text-emerald-600 hover:text-emerald-700 text-xs font-medium">Ubah</button>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                        <div class="text-sm">
+                            <p class="text-slate-700 font-medium">Kata Sandi</p>
+                            <p class="text-slate-500 text-xs">••••••••</p>
+                        </div>
+                        <button onclick="openChangePasswordModal()" class="text-emerald-600 hover:text-emerald-700 text-xs font-medium">Ubah</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Profile Modal -->
+            <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeEditProfileModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Edit Profil</h3>
+                        <button onclick="closeEditProfileModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                            <input type="text" id="edit-name" value="${currentTeacherProfile.name}" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                            <input type="email" id="edit-email" value="${currentTeacherProfile.email}" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Telepon</label>
+                            <input type="tel" id="edit-phone" value="${currentTeacherProfile.phone}" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Mata Pelajaran</label>
+                            <input type="text" id="edit-subject" value="${currentTeacherProfile.subject}" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                        </div>
+                    </div>
+                    <div id="edit-profile-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                    <div class="flex gap-2">
+                        <button onclick="closeEditProfileModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="saveEditProfile()" class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium">Simpan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change Username Modal -->
+            <div id="change-username-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeChangeUsernameModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Ubah Username</h3>
+                        <button onclick="closeChangeUsernameModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Username Saat Ini</label>
+                            <input type="text" value="${currentTeacherProfile.username}" disabled class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-sm text-slate-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Username Baru</label>
+                            <input type="text" id="new-username" placeholder="Masukkan username baru" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm">
+                        </div>
+                    </div>
+                    <div id="username-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                    <div class="flex gap-2">
+                        <button onclick="closeChangeUsernameModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="saveNewUsername()" class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium">Ubah</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change Password Modal -->
+            <div id="change-password-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeChangePasswordModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Ubah Kata Sandi</h3>
+                        <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Kata Sandi Saat Ini</label>
+                            <div class="relative">
+                                <input type="password" id="current-password" placeholder="Masukkan kata sandi saat ini" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm pr-10">
+                                <button type="button" onclick="togglePasswordField('current-password', 'eye-current')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
+                                    <i id="eye-current" data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Kata Sandi Baru</label>
+                            <div class="relative">
+                                <input type="password" id="new-password" placeholder="Masukkan kata sandi baru" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm pr-10">
+                                <button type="button" onclick="togglePasswordField('new-password', 'eye-new')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
+                                    <i id="eye-new" data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Konfirmasi Kata Sandi</label>
+                            <div class="relative">
+                                <input type="password" id="confirm-password" placeholder="Konfirmasi kata sandi baru" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-emerald-500 outline-none text-sm pr-10">
+                                <button type="button" onclick="togglePasswordField('confirm-password', 'eye-confirm')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
+                                    <i id="eye-confirm" data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="password-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                    <div class="flex gap-2">
+                        <button onclick="closeChangePasswordModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="saveNewPassword()" class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium">Ubah</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    lucide.createIcons();
+}
+
+function openEditProfileModal() {
+    document.getElementById('edit-profile-modal').classList.remove('hidden');
+}
+
+function closeEditProfileModal() {
+    document.getElementById('edit-profile-modal').classList.add('hidden');
+    document.getElementById('edit-profile-error').classList.add('hidden');
+}
+
+function saveEditProfile() {
+    const name = document.getElementById('edit-name').value.trim();
+    const email = document.getElementById('edit-email').value.trim();
+    const phone = document.getElementById('edit-phone').value.trim();
+    const subject = document.getElementById('edit-subject').value.trim();
+    const errorEl = document.getElementById('edit-profile-error');
+    errorEl.classList.add('hidden');
+
+    if (!name || !email || !phone || !subject) {
+        errorEl.textContent = 'Semua field harus diisi!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    currentTeacherProfile.name = name;
+    currentTeacherProfile.email = email;
+    currentTeacherProfile.phone = phone;
+    currentTeacherProfile.subject = subject;
+
+    closeEditProfileModal();
+    renderProfilGuru();
+}
+
+function openChangeUsernameModal() {
+    document.getElementById('change-username-modal').classList.remove('hidden');
+    document.getElementById('new-username').focus();
+}
+
+function closeChangeUsernameModal() {
+    document.getElementById('change-username-modal').classList.add('hidden');
+    document.getElementById('new-username').value = '';
+    document.getElementById('username-error').classList.add('hidden');
+}
+
+function saveNewUsername() {
+    const newUsername = document.getElementById('new-username').value.trim();
+    const errorEl = document.getElementById('username-error');
+    errorEl.classList.add('hidden');
+
+    if (!newUsername) {
+        errorEl.textContent = 'Username tidak boleh kosong!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (newUsername.length < 3) {
+        errorEl.textContent = 'Username minimal 3 karakter!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (!/^[a-zA-Z0-9_]*$/.test(newUsername)) {
+        errorEl.textContent = 'Username hanya boleh alfanumerik dan underscore!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    currentTeacherProfile.username = newUsername;
+    closeChangeUsernameModal();
+    renderProfilGuru();
+}
+
+function openChangePasswordModal() {
+    document.getElementById('change-password-modal').classList.remove('hidden');
+    document.getElementById('current-password').focus();
+}
+
+function closeChangePasswordModal() {
+    document.getElementById('change-password-modal').classList.add('hidden');
+    document.getElementById('current-password').value = '';
+    document.getElementById('new-password').value = '';
+    document.getElementById('confirm-password').value = '';
+    document.getElementById('password-error').classList.add('hidden');
+}
+
+function saveNewPassword() {
+    const currentPass = document.getElementById('current-password').value;
+    const newPass = document.getElementById('new-password').value;
+    const confirmPass = document.getElementById('confirm-password').value;
+    const errorEl = document.getElementById('password-error');
+    errorEl.classList.add('hidden');
+
+    if (!currentPass || !newPass || !confirmPass) {
+        errorEl.textContent = 'Semua field harus diisi!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    // Get NIP dari currentTeacherProfile yang sudah login
+    const userNip = currentTeacherProfile.nip;
+    const storedPassword = teacherPasswords[userNip];
+    
+    // Verify current password
+    if (!storedPassword) {
+        errorEl.textContent = 'Profil pengguna tidak ditemukan!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+    
+    if (storedPassword !== currentPass) {
+        errorEl.textContent = 'Kata sandi saat ini salah!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (newPass.length < 6) {
+        errorEl.textContent = 'Kata sandi baru minimal 6 karakter!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (newPass !== confirmPass) {
+        errorEl.textContent = 'Kata sandi tidak cocok!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (currentPass === newPass) {
+        errorEl.textContent = 'Kata sandi baru tidak boleh sama dengan sebelumnya!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    // Update password using NIP
+    teacherPasswords[userNip] = newPass;
+    
+    closeChangePasswordModal();
+    
+    // Show success feedback
+    const feedback = document.createElement('div');
+    feedback.className = 'fixed top-4 right-4 bg-emerald-600 text-white px-4 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2';
+    feedback.innerHTML = '<i data-lucide="check-circle" class="w-5 h-5"></i> <span>Kata sandi berhasil diubah!</span>';
+    document.body.appendChild(feedback);
+    lucide.createIcons();
+    
+    setTimeout(() => {
+        feedback.remove();
+        renderProfilGuru();
+    }, 2000);
+}
+
+// Reset Password Functions (Admin)
+let resetPasswordTargetNip = null;
+
+function openResetPasswordModal(nip) {
+    const teacher = teachersList.find(t => t.id === nip);
+    if (!teacher) return;
+    
+    resetPasswordTargetNip = nip;
+    document.getElementById('reset-teacher-name').value = teacher.name;
+    document.getElementById('reset-password-input').value = '';
+    document.getElementById('reset-password-error').classList.add('hidden');
+    document.getElementById('reset-password-modal').classList.remove('hidden');
+}
+
+function closeResetPasswordModal() {
+    document.getElementById('reset-password-modal').classList.add('hidden');
+    document.getElementById('reset-teacher-name').value = '';
+    document.getElementById('reset-password-input').value = '';
+    document.getElementById('reset-password-error').classList.add('hidden');
+    resetPasswordTargetNip = null;
+}
+
+function confirmResetPassword() {
+    if (!resetPasswordTargetNip) return;
+    
+    let newPassword = document.getElementById('reset-password-input').value.trim();
+    const errorEl = document.getElementById('reset-password-error');
+    errorEl.classList.add('hidden');
+
+    // Auto-generate jika kosong
+    if (!newPassword) {
+        newPassword = 'guru' + Math.random().toString(36).substr(2, 9);
+    }
+
+    if (newPassword.length < 6) {
+        errorEl.textContent = 'Password minimal 6 karakter!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    // Set new password
+    teacherPasswords[resetPasswordTargetNip] = newPassword;
+    
+    closeResetPasswordModal();
+    renderGuru();
+}
+
+// Academic Year Management
+let currentEditingYearId = null;
+
+function openAddAcademicYearModal() {
+    currentEditingYearId = null;
+    document.getElementById('add-academic-year-modal').classList.remove('hidden');
+    document.getElementById('new-year-input').value = '';
+    document.getElementById('new-year-status').value = 'inactive';
+    document.getElementById('academic-year-error').classList.add('hidden');
+    document.getElementById('new-year-input').focus();
+}
+
+function closeAddAcademicYearModal() {
+    document.getElementById('add-academic-year-modal').classList.add('hidden');
+    document.getElementById('new-year-input').value = '';
+    document.getElementById('new-year-status').value = 'inactive';
+    document.getElementById('academic-year-error').classList.add('hidden');
+}
+
+function saveNewAcademicYear() {
+    const year = document.getElementById('new-year-input').value.trim();
+    const status = document.getElementById('new-year-status').value;
+    const errorEl = document.getElementById('academic-year-error');
+    errorEl.classList.add('hidden');
+
+    if (!year) {
+        errorEl.textContent = 'Tahun ajaran tidak boleh kosong!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (!/^\d{4}\/\d{4}$/.test(year)) {
+        errorEl.textContent = 'Format tahun harus YYYY/YYYY (contoh: 2025/2026)';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (academicYearsList.find(y => y.year === year)) {
+        errorEl.textContent = 'Tahun ajaran sudah ada!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    // If setting as active, deactivate others
+    if (status === 'active') {
+        academicYearsList.forEach(y => y.status = 'inactive');
+    }
+
+    academicYearsList.push({
+        id: Date.now().toString(),
+        year,
+        status
+    });
+
+    closeAddAcademicYearModal();
+    renderSettings();
+}
+
+function openEditAcademicYearModal(yearId) {
+    currentEditingYearId = yearId;
+    const year = academicYearsList.find(y => y.id === yearId);
+    if (!year) return;
+
+    document.getElementById('edit-year-input').value = year.year;
+    document.getElementById('edit-year-status').value = year.status;
+    document.getElementById('edit-academic-year-error').classList.add('hidden');
+    document.getElementById('edit-academic-year-modal').classList.remove('hidden');
+    document.getElementById('edit-year-input').focus();
+}
+
+function closeEditAcademicYearModal() {
+    document.getElementById('edit-academic-year-modal').classList.add('hidden');
+    document.getElementById('edit-year-input').value = '';
+    document.getElementById('edit-year-status').value = 'inactive';
+    document.getElementById('edit-academic-year-error').classList.add('hidden');
+    currentEditingYearId = null;
+}
+
+function saveEditAcademicYear() {
+    const year = document.getElementById('edit-year-input').value.trim();
+    const status = document.getElementById('edit-year-status').value;
+    const errorEl = document.getElementById('edit-academic-year-error');
+    errorEl.classList.add('hidden');
+
+    if (!year) {
+        errorEl.textContent = 'Tahun ajaran tidak boleh kosong!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (!/^\d{4}\/\d{4}$/.test(year)) {
+        errorEl.textContent = 'Format tahun harus YYYY/YYYY (contoh: 2025/2026)';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    const editingYear = academicYearsList.find(y => y.id === currentEditingYearId);
+    if (!editingYear) return;
+
+    // Check if year already exists (excluding current)
+    if (academicYearsList.find(y => y.year === year && y.id !== currentEditingYearId)) {
+        errorEl.textContent = 'Tahun ajaran sudah ada!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    // If setting as active, deactivate others
+    if (status === 'active') {
+        academicYearsList.forEach(y => {
+            if (y.id !== currentEditingYearId) y.status = 'inactive';
+        });
+    }
+
+    editingYear.year = year;
+    editingYear.status = status;
+
+    closeEditAcademicYearModal();
+    renderSettings();
+}
+
+function openDeleteAcademicYearConfirm(yearId) {
+    const year = academicYearsList.find(y => y.id === yearId);
+    if (!year) return;
+
+    document.getElementById('delete-year-message').textContent = `Yakin hapus tahun ajaran "${year.year}"? Data absensi terkait akan tetap tersimpan.`;
+    document.getElementById('delete-academic-year-modal').classList.remove('hidden');
+    currentEditingYearId = yearId;
+}
+
+function closeDeleteAcademicYearConfirm() {
+    document.getElementById('delete-academic-year-modal').classList.add('hidden');
+    currentEditingYearId = null;
+}
+
+function confirmDeleteAcademicYear() {
+    if (currentEditingYearId) {
+        academicYearsList = academicYearsList.filter(y => y.id !== currentEditingYearId);
+    }
+    closeDeleteAcademicYearConfirm();
+    renderSettings();
+}
+
+// Holiday Management
+function openAddHolidayModal() {
+    document.getElementById('add-holiday-modal').classList.remove('hidden');
+    document.getElementById('holiday-name').focus();
+}
+
+function closeAddHolidayModal() {
+    document.getElementById('add-holiday-modal').classList.add('hidden');
+    document.getElementById('holiday-name').value = '';
+    document.getElementById('holiday-date').value = '';
+    document.getElementById('holiday-type').value = 'nasional';
+    document.getElementById('holiday-error').classList.add('hidden');
+}
+
+function saveNewHoliday() {
+    const name = document.getElementById('holiday-name').value.trim();
+    const date = document.getElementById('holiday-date').value;
+    const type = document.getElementById('holiday-type').value;
+    const errorEl = document.getElementById('holiday-error');
+    errorEl.classList.add('hidden');
+
+    if (!name || !date) {
+        errorEl.textContent = 'Nama dan tanggal harus diisi!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    const newHoliday = {
+        id: Date.now().toString(),
+        name,
+        date,
+        type
+    };
+
+    holidaysList.push(newHoliday);
+    closeAddHolidayModal();
+    renderSettings();
+}
+
+function deleteHoliday(holidayId) {
+    holidaysList = holidaysList.filter(h => h.id !== holidayId);
+    renderSettings();
+}
+
+
+// Init
+lucide.createIcons();
+
+// Export Functions
+function exportToPDF() {
+    const element = document.getElementById('rekap-table');
+    const opt = {
+        margin: 10,
+        filename: 'Rekapitulasi_Kehadiran_' + new Date().toISOString().split('T')[0] + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+    };
+    html2pdf().set(opt).from(element).save();
+}
+
+function exportToWord() {
+    const summary = teachers.map(t => {
+        const recs = attendanceData.filter(r => r.user_id === t.id);
+        return { name: t.name, subject: t.subject, total: recs.length };
+    });
+
+    const rows = [
+        new docx.TableRow({
+            children: [
+                new docx.TableCell({ children: [new docx.Paragraph('Nama')] }),
+                new docx.TableCell({ children: [new docx.Paragraph('Mata Pelajaran')] }),
+                new docx.TableCell({ children: [new docx.Paragraph('Total Hadir')] })
+            ]
+        }),
+        ...summary.map(s => new docx.TableRow({
+            children: [
+                new docx.TableCell({ children: [new docx.Paragraph(s.name)] }),
+                new docx.TableCell({ children: [new docx.Paragraph(s.subject)] }),
+                new docx.TableCell({ children: [new docx.Paragraph(s.total.toString())] })
+            ]
+        }))
+    ];
+
+    const doc = new docx.Document({
+        sections: [{
+            children: [
+                new docx.Paragraph({ text: 'Rekapitulasi Kehadiran Guru', bold: true, size: 28 }),
+                new docx.Paragraph({ text: 'SMP Negeri 4 Gerokgak', size: 24 }),
+                new docx.Paragraph({ text: 'Tanggal: ' + new Date().toLocaleDateString('id-ID'), size: 20 }),
+                new docx.Paragraph(''),
+                new docx.Table({ rows: rows, width: { size: 100, type: docx.WidthType.PERCENTAGE } })
+            ]
+        }]
+    });
+
+    docx.Packer.toBlob(doc).then(blob => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Rekapitulasi_Kehadiran_' + new Date().toISOString().split('T')[0] + '.docx';
+        link.click();
+    });
+}
+
+function exportToExcel() {
+    const summary = teachers.map(t => {
+        const recs = attendanceData.filter(r => r.user_id === t.id);
+        return { 'Nama': t.name, 'Mata Pelajaran': t.subject, 'Total Hadir': recs.length };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(summary);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Rekapitulasi');
+    XLSX.writeFile(workbook, 'Rekapitulasi_Kehadiran_' + new Date().toISOString().split('T')[0] + '.xlsx');
+}
+
+function exportToGoogleSheets() {
+    const csvContent = [
+        ['Nama', 'Mata Pelajaran', 'Total Hadir'],
+        ...teachers.map(t => {
+            const recs = attendanceData.filter(r => r.user_id === t.id);
+            return [t.name, t.subject, recs.length];
+        })
+    ].map(row => row.join(',')).join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Rekapitulasi_Kehadiran_' + new Date().toISOString().split('T')[0] + '.csv';
+    link.click();
+
+    alert('File CSV telah diunduh. Anda dapat mengimpor ke Google Sheets dengan:\n1. Buka Google Sheets\n2. Klik "File" > "Impor"\n3. Pilih file CSV yang sudah diunduh');
+}
+
+function renderProfilKepsek() {
+    const content = document.getElementById('page-content');
+    content.innerHTML = `
+        <div class="max-w-2xl fade-in space-y-6">
+            <!-- Profile Card -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 bg-cyan-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="user" class="w-8 h-8 text-cyan-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">${currentKepsekProfile.name}</h3>
+                        <p class="text-slate-500 text-sm">${currentKepsekProfile.position}</p>
+                        <p class="text-xs text-slate-400 mt-1">NIP: ${currentKepsekProfile.nip}</p>
+                    </div>
+                </div>
+                <button onclick="openEditKepsekProfileModal()" class="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition text-sm font-medium">
+                    <i data-lucide="edit" class="w-4 h-4"></i> Edit Profil
+                </button>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                <h4 class="font-semibold text-slate-800 mb-4">Informasi Kontak</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-500"></i>
+                        <div class="text-sm">
+                            <p class="text-slate-500 text-xs">Email</p>
+                            <p class="text-slate-800 font-medium">${currentKepsekProfile.email}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
+                        <i data-lucide="phone" class="w-4 h-4 text-slate-500"></i>
+                        <div class="text-sm">
+                            <p class="text-slate-500 text-xs">Telepon</p>
+                            <p class="text-slate-800 font-medium">${currentKepsekProfile.phone}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Settings -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                <h4 class="font-semibold text-slate-800 mb-4">Pengaturan Akun</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                        <div class="text-sm">
+                            <p class="text-slate-700 font-medium">Username</p>
+                            <p class="text-slate-500 text-xs">${currentKepsekProfile.username}</p>
+                        </div>
+                        <button onclick="openChangeKepsekUsernameModal()" class="text-cyan-600 hover:text-cyan-700 text-xs font-medium">Ubah</button>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                        <div class="text-sm">
+                            <p class="text-slate-700 font-medium">Kata Sandi</p>
+                            <p class="text-slate-500 text-xs">••••••••</p>
+                        </div>
+                        <button onclick="openChangeKepsekPasswordModal()" class="text-cyan-600 hover:text-cyan-700 text-xs font-medium">Ubah</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Profile Modal -->
+            <div id="edit-kepsek-profile-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeEditKepsekProfileModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Edit Profil</h3>
+                        <button onclick="closeEditKepsekProfileModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                            <input type="text" id="edit-kepsek-name" value="${currentKepsekProfile.name}" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-cyan-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                            <input type="email" id="edit-kepsek-email" value="${currentKepsekProfile.email}" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-cyan-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Telepon</label>
+                            <input type="tel" id="edit-kepsek-phone" value="${currentKepsekProfile.phone}" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-cyan-500 outline-none text-sm">
+                        </div>
+                    </div>
+                    <div id="edit-kepsek-profile-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                    <div class="flex gap-2">
+                        <button onclick="closeEditKepsekProfileModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="saveEditKepsekProfile()" class="flex-1 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition text-sm font-medium">Simpan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change Username Modal -->
+            <div id="change-kepsek-username-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeChangeKepsekUsernameModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Ubah Username</h3>
+                        <button onclick="closeChangeKepsekUsernameModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Username Saat Ini</label>
+                            <input type="text" value="${currentKepsekProfile.username}" disabled class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-sm text-slate-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Username Baru</label>
+                            <input type="text" id="new-kepsek-username" placeholder="Masukkan username baru" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-cyan-500 outline-none text-sm">
+                        </div>
+                    </div>
+                    <div id="kepsek-username-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                    <div class="flex gap-2">
+                        <button onclick="closeChangeKepsekUsernameModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="saveNewKepsekUsername()" class="flex-1 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition text-sm font-medium">Ubah</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change Password Modal -->
+            <div id="change-kepsek-password-modal" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50" onclick="closeChangeKepsekPasswordModal()"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Ubah Kata Sandi</h3>
+                        <button onclick="closeChangeKepsekPasswordModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Kata Sandi Saat Ini</label>
+                            <div class="relative">
+                                <input type="password" id="kepsek-current-password" placeholder="Masukkan kata sandi saat ini" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-cyan-500 outline-none text-sm pr-10">
+                                <button type="button" onclick="togglePasswordField('kepsek-current-password', 'eye-kepsek-current')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
+                                    <i id="eye-kepsek-current" data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Kata Sandi Baru</label>
+                            <div class="relative">
+                                <input type="password" id="kepsek-new-password" placeholder="Masukkan kata sandi baru" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-cyan-500 outline-none text-sm pr-10">
+                                <button type="button" onclick="togglePasswordField('kepsek-new-password', 'eye-kepsek-new')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
+                                    <i id="eye-kepsek-new" data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Konfirmasi Kata Sandi</label>
+                            <div class="relative">
+                                <input type="password" id="kepsek-confirm-password" placeholder="Konfirmasi kata sandi baru" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:border-cyan-500 outline-none text-sm pr-10">
+                                <button type="button" onclick="togglePasswordField('kepsek-confirm-password', 'eye-kepsek-confirm')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
+                                    <i id="eye-kepsek-confirm" data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="kepsek-password-error" class="text-red-600 text-xs mb-2 hidden"></div>
+                    <div class="flex gap-2">
+                        <button onclick="closeChangeKepsekPasswordModal()" class="flex-1 px-4 py-2 border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition text-sm font-medium">Batal</button>
+                        <button onclick="saveNewKepsekPassword()" class="flex-1 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition text-sm font-medium">Ubah</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    lucide.createIcons();
+}
+
+// Kepala Sekolah Profile Functions
+function openEditKepsekProfileModal() {
+    document.getElementById('edit-kepsek-profile-modal').classList.remove('hidden');
+}
+
+function closeEditKepsekProfileModal() {
+    document.getElementById('edit-kepsek-profile-modal').classList.add('hidden');
+    document.getElementById('edit-kepsek-profile-error').classList.add('hidden');
+}
+
+function saveEditKepsekProfile() {
+    const name = document.getElementById('edit-kepsek-name').value.trim();
+    const email = document.getElementById('edit-kepsek-email').value.trim();
+    const phone = document.getElementById('edit-kepsek-phone').value.trim();
+    const errorEl = document.getElementById('edit-kepsek-profile-error');
+    errorEl.classList.add('hidden');
+
+    if (!name || !email || !phone) {
+        errorEl.textContent = 'Semua field harus diisi!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    currentKepsekProfile.name = name;
+    currentKepsekProfile.email = email;
+    currentKepsekProfile.phone = phone;
+
+    closeEditKepsekProfileModal();
+    renderProfilKepsek();
+}
+
+function openChangeKepsekUsernameModal() {
+    document.getElementById('change-kepsek-username-modal').classList.remove('hidden');
+    document.getElementById('new-kepsek-username').focus();
+}
+
+function closeChangeKepsekUsernameModal() {
+    document.getElementById('change-kepsek-username-modal').classList.add('hidden');
+    document.getElementById('new-kepsek-username').value = '';
+    document.getElementById('kepsek-username-error').classList.add('hidden');
+}
+
+function saveNewKepsekUsername() {
+    const newUsername = document.getElementById('new-kepsek-username').value.trim();
+    const errorEl = document.getElementById('kepsek-username-error');
+    errorEl.classList.add('hidden');
+
+    if (!newUsername) {
+        errorEl.textContent = 'Username tidak boleh kosong!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (newUsername.length < 3) {
+        errorEl.textContent = 'Username minimal 3 karakter!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (!/^[a-zA-Z0-9_]*$/.test(newUsername)) {
+        errorEl.textContent = 'Username hanya boleh alfanumerik dan underscore!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    currentKepsekProfile.username = newUsername;
+    closeChangeKepsekUsernameModal();
+    renderProfilKepsek();
+}
+
+function openChangeKepsekPasswordModal() {
+    document.getElementById('change-kepsek-password-modal').classList.remove('hidden');
+    document.getElementById('kepsek-current-password').focus();
+}
+
+function closeChangeKepsekPasswordModal() {
+    document.getElementById('change-kepsek-password-modal').classList.add('hidden');
+    document.getElementById('kepsek-current-password').value = '';
+    document.getElementById('kepsek-new-password').value = '';
+    document.getElementById('kepsek-confirm-password').value = '';
+    document.getElementById('kepsek-password-error').classList.add('hidden');
+}
+
+function saveNewKepsekPassword() {
+    const currentPass = document.getElementById('kepsek-current-password').value;
+    const newPass = document.getElementById('kepsek-new-password').value;
+    const confirmPass = document.getElementById('kepsek-confirm-password').value;
+    const errorEl = document.getElementById('kepsek-password-error');
+    errorEl.classList.add('hidden');
+
+    if (!currentPass || !newPass || !confirmPass) {
+        errorEl.textContent = 'Semua field harus diisi!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    // Get NIP dari currentKepsekProfile yang sudah login
+    const userNip = currentKepsekProfile.nip;
+    const storedPassword = teacherPasswords[userNip];
+    
+    // Verify current password
+    if (!storedPassword) {
+        errorEl.textContent = 'Profil pengguna tidak ditemukan!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+    
+    if (storedPassword !== currentPass) {
+        errorEl.textContent = 'Kata sandi saat ini salah!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (newPass.length < 6) {
+        errorEl.textContent = 'Kata sandi baru minimal 6 karakter!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (newPass !== confirmPass) {
+        errorEl.textContent = 'Kata sandi tidak cocok!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (currentPass === newPass) {
+        errorEl.textContent = 'Kata sandi baru tidak boleh sama dengan sebelumnya!';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    // Update password using NIP
+    teacherPasswords[userNip] = newPass;
+    
+    closeChangeKepsekPasswordModal();
+    
+    // Show success feedback
+    const feedback = document.createElement('div');
+    feedback.className = 'fixed top-4 right-4 bg-emerald-600 text-white px-4 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2';
+    feedback.innerHTML = '<i data-lucide="check-circle" class="w-5 h-5"></i> <span>Kata sandi berhasil diubah!</span>';
+    document.body.appendChild(feedback);
+    lucide.createIcons();
+    
+    setTimeout(() => {
+        feedback.remove();
+        renderProfilKepsek();
+    }, 2000);
+}
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9fe013506309fe0f',t:'MTc3OTE2MTk3Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
